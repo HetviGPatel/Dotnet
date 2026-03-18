@@ -1,0 +1,8 @@
+# Angular
+frontend/.angular/cache/
+frontend/node_modules/
+frontend/dist/
+
+# .NET
+**/bin/
+**/obj/
