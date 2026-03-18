@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SmartClassroom.Api</name>
+    </assembly>
+    <members>
+        <member name="M:SmartClassroom.Api.Controllers.ClassesController.GetByTeacher(System.Guid)">
+            <summary>Get all classes taught by a specific teacher.</summary>
+        </member>
+        <member name="M:SmartClassroom.Api.Controllers.ClassesController.GetByStudentUser(System.Guid)">
+            <summary>Get all classes a student (by userId) is enrolled in.</summary>
+        </member>
+        <member name="M:SmartClassroom.Api.Controllers.ClassesController.AddStudent(System.Guid,System.Guid)">
+            <summary>Enroll a student (by userId) into a class.</summary>
+        </member>
+        <member name="M:SmartClassroom.Api.Controllers.ClassesController.RemoveStudent(System.Guid,System.Guid)">
+            <summary>Remove a student (by userId) from a class.</summary>
+        </member>
+        <member name="M:SmartClassroom.Api.Controllers.ClassesController.GetClassStudents(System.Guid)">
+            <summary>Get all students enrolled in a class with their details.</summary>
+        </member>
+        <member name="T:SmartClassroom.Api.Dtos.Assignment.SubmissionDto">
+            <summary>DTO returned for submission queries - includes student details for teacher view.</summary>
+        </member>
+        <member name="T:SmartClassroom.Api.Dtos.Class.ClassDto">
+            <summary>DTO returned for class queries - includes teacher name and student count.</summary>
+        </member>
+    </members>
+</doc>

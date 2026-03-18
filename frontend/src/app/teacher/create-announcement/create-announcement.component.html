@@ -1,0 +1,100 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center gap-3">
+      <a [routerLink]="['/teacher/classes']" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="sc-page-title">Announcements</h1>
+        <p class="sc-page-subtitle" *ngIf="cls">{{ cls.className }} &bull; {{ cls.subject }}</p>
+      </div>
+    </div>
+
+    <div class="alert alert-success py-2" *ngIf="success">{{ success }}</div>
+    <div class="alert alert-danger py-2" *ngIf="error">{{ error }}</div>
+
+    <div class="row g-4">
+      <!-- Form -->
+      <div class="col-lg-4">
+        <div class="card sc-card">
+          <div class="card-header bg-white py-3 border-bottom">
+            <h6 class="mb-0 fw-600">
+              <i class="bi bi-megaphone me-2 text-warning"></i>
+              {{ editingId ? 'Edit Announcement' : 'New Announcement' }}
+            </h6>
+          </div>
+          <div class="card-body">
+            <form [formGroup]="form" (ngSubmit)="onSubmit()">
+              <div class="mb-3">
+                <label class="form-label fw-600">Title <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="title" placeholder="Announcement title"
+                       [ngClass]="{'is-invalid': form.get('title')?.touched && form.get('title')?.invalid}">
+                <div class="invalid-feedback">Title is required.</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-600">Content</label>
+                <textarea class="form-control" formControlName="content" rows="4"
+                          placeholder="Write your announcement..."></textarea>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-600">Importance</label>
+                <select class="form-select" formControlName="importance">
+                  <option *ngFor="let level of importanceLevels" [value]="level">{{ level }}</option>
+                </select>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning flex-fill fw-600" [disabled]="saving || form.invalid">
+                  <span *ngIf="saving" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ editingId ? 'Update' : 'Post Announcement' }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary" *ngIf="editingId" (click)="cancelEdit()">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Announcements List -->
+      <div class="col-lg-8">
+        <div class="sc-spinner-overlay" *ngIf="loading">
+          <div class="spinner-border text-primary"></div>
+        </div>
+
+        <div *ngIf="!loading && announcements.length === 0" class="card sc-card text-center py-5">
+          <i class="bi bi-megaphone display-4 opacity-25 text-muted d-block mb-2"></i>
+          <p class="text-muted">No announcements yet.</p>
+        </div>
+
+        <div class="d-flex flex-column gap-3" *ngIf="!loading">
+          <div class="card sc-card" *ngFor="let ann of announcements"
+               [ngClass]="'importance-' + ann.importance">
+            <div class="card-body">
+              <div class="d-flex align-items-start justify-content-between gap-3">
+                <div class="flex-fill">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <h6 class="fw-600 mb-0">{{ ann.title }}</h6>
+                    <span class="badge rounded-pill" [ngClass]="getImportanceBadge(ann.importance)">
+                      {{ ann.importance }}
+                    </span>
+                  </div>
+                  <p class="text-muted mb-1" style="font-size:0.9rem;">{{ ann.content }}</p>
+                  <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ ann.postedAt | date:'MMM d, y h:mm a' }}</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-secondary" (click)="editAnnouncement(ann)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteAnnouncement(ann.id)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

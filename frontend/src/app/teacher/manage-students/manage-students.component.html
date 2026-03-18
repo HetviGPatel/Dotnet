@@ -1,0 +1,231 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center gap-3">
+      <a [routerLink]="['/teacher/classes']" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="sc-page-title">Manage Students</h1>
+        <p class="sc-page-subtitle" *ngIf="cls">{{ cls.className }} &bull; {{ cls.subject }} &bull; Section {{ cls.section }}</p>
+      </div>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Alerts -->
+      <div class="alert alert-success py-2" *ngIf="success">{{ success }}</div>
+      <div class="alert alert-danger py-2" *ngIf="error">{{ error }}</div>
+
+      <div class="row g-4">
+        <!-- Excel Upload Section -->
+        <div class="col-12">
+          <div class="card sc-card">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h6 class="mb-0 fw-600">
+                <i class="bi bi-file-earmark-excel me-2 text-success"></i>
+                Bulk Upload Students
+              </h6>
+            </div>
+            <div class="card-body">
+              <p class="text-muted mb-3">Upload multiple students at once using an Excel file. Students must be registered before they can be added to a class.</p>
+              
+              <div class="d-flex gap-2 mb-3">
+                <input type="file" #fileInput accept=".xlsx,.xls,.csv" (change)="onExcelFileSelected($event)" style="display: none;">
+                <button class="btn btn-success btn-sm" (click)="fileInput.click()" [disabled]="uploadingExcel">
+                  <i class="bi bi-upload me-1"></i>
+                  {{ uploadingExcel ? 'Uploading...' : 'Upload Excel/CSV File' }}
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" (click)="downloadTemplate()">
+                  <i class="bi bi-download me-1"></i>
+                  Download Template
+                </button>
+              </div>
+
+              <div class="alert alert-info py-2 mb-0">
+                <small>
+                  <strong>Supported Formats:</strong> Excel (.xlsx, .xls) or CSV (.csv)<br>
+                  <strong>Required Columns:</strong> Email, Roll Number<br>
+                  <strong>Optional Columns:</strong> Full Name, Department
+                </small>
+              </div>
+
+              <!-- Upload Results -->
+              <div *ngIf="uploadResults" class="mt-3">
+                <div class="alert alert-success py-2" *ngIf="uploadResults.successCount > 0">
+                  ✓ Successfully added {{ uploadResults.successCount }} student(s)
+                </div>
+                
+                <div *ngIf="uploadResults.errors && uploadResults.errors.length > 0" class="mt-2">
+                  <h6 class="text-danger mb-2">Errors ({{ uploadResults.errorCount }}):</h6>
+                  <ul class="list-unstyled mb-0">
+                    <li *ngFor="let error of uploadResults.errors" class="text-danger small mb-1">
+                      {{ error }}
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Student Form -->
+        <div class="col-lg-4">
+          <div class="card sc-card">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h6 class="mb-0 fw-600">
+                <i class="bi bi-person-plus me-2 text-primary"></i>
+                Add Student
+              </h6>
+            </div>
+            <div class="card-body">
+              <div *ngIf="!showAddForm">
+                <p class="text-muted mb-3">Add students to this class by email address. You can search existing students or create new ones.</p>
+                <button class="btn btn-primary btn-sm" (click)="toggleAddForm()">
+                  <i class="bi bi-plus me-1"></i> Add Student
+                </button>
+              </div>
+
+              <form *ngIf="showAddForm" [formGroup]="addStudentForm">
+                <!-- Email Input -->
+                <div class="mb-3">
+                  <label class="form-label">Student Email Address *</label>
+                  <input type="email" class="form-control" formControlName="email" 
+                         placeholder="student@example.com" 
+                         (input)="onEmailInput()" required>
+                  <div class="form-text">
+                    Enter the email of a registered student. Students must register first before being added to classes.
+                  </div>
+                </div>
+
+                <!-- Roll Number Input -->
+                <div class="mb-3">
+                  <label class="form-label">Roll Number *</label>
+                  <input type="text" class="form-control" formControlName="rollNumber" 
+                         placeholder="e.g., CS001, 2024001, etc." 
+                         required>
+                  <div class="form-text">
+                    Enter a unique roll number for this student in this class.
+                  </div>
+                </div>
+
+                <!-- Search Results (if searching) -->
+                <div *ngIf="searching" class="text-center py-2 mb-3">
+                  <div class="spinner-border spinner-border-sm"></div>
+                  <span class="ms-2">Searching...</span>
+                </div>
+
+                <div *ngIf="searchResults.length > 0" class="mb-3">
+                  <div class="alert alert-success py-2">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Found registered student! Please enter a roll number above and click "Add to Class".
+                  </div>
+                  
+                  <div class="list-group">
+                    <div *ngFor="let user of searchResults" 
+                         class="list-group-item d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="fw-500">{{ user.fullName }}</div>
+                        <small class="text-muted">{{ user.email }}</small>
+                        <small class="text-muted" *ngIf="user.department"> • {{ user.department }}</small>
+                      </div>
+                      <span class="badge bg-success">Registered</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- No existing user found -->
+                <div *ngIf="searchResults.length === 0 && hasSearched && !searching && addStudentForm.value.email" 
+                     class="alert alert-danger py-2 mb-3">
+                  <i class="bi bi-exclamation-triangle me-2"></i>
+                  No registered student found with this email. Students must register first at the registration page before being added to classes.
+                </div>
+                
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-primary btn-sm" 
+                          (click)="addStudentByEmail()"
+                          [disabled]="!addStudentForm.valid || saving || searchResults.length === 0">
+                    <span *ngIf="saving" class="spinner-border spinner-border-sm me-2"></span>
+                    <i class="bi bi-plus me-1" *ngIf="!saving"></i>
+                    Add to Class
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" 
+                          (click)="toggleAddForm()">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Class Summary -->
+          <div class="card sc-card mt-3">
+            <div class="card-body text-center">
+              <div class="sc-stat-value text-primary">{{ students.length }}</div>
+              <div class="sc-stat-label">Total Students</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Students List -->
+        <div class="col-lg-8">
+          <div class="card sc-card">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+              <h6 class="mb-0 fw-600">
+                <i class="bi bi-people me-2 text-success"></i>
+                Enrolled Students
+              </h6>
+              <span class="badge bg-secondary">{{ students.length }} students</span>
+            </div>
+            <div class="card-body p-0">
+              <div *ngIf="students.length === 0" class="text-center py-5 text-muted">
+                <i class="bi bi-people display-4 opacity-25 d-block mb-2"></i>
+                <p>No students enrolled in this class yet.</p>
+                <small>Use the "Add Student" form to enroll students.</small>
+              </div>
+
+              <div class="table-responsive" *ngIf="students.length > 0">
+                <table class="table table-hover mb-0 sc-table">
+                  <thead>
+                    <tr>
+                      <th class="px-4">#</th>
+                      <th>Roll Number</th>
+                      <th>Student Name</th>
+                      <th>Email</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let student of students; let i = index">
+                      <td class="px-4 text-muted">{{ i + 1 }}</td>
+                      <td>
+                        <span class="badge bg-light text-dark">{{ student.rollNumber }}</span>
+                      </td>
+                      <td>
+                        <div class="fw-500">{{ student.fullName }}</div>
+                      </td>
+                      <td>
+                        <span class="text-muted">{{ student.email || 'N/A' }}</span>
+                      </td>
+                      <td>
+                        <div class="btn-group btn-group-sm">
+                          <button class="btn btn-outline-danger" 
+                                  (click)="removeStudent(student)"
+                                  title="Remove from class">
+                            <i class="bi bi-person-dash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

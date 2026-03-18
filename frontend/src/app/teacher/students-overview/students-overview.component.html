@@ -1,0 +1,131 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center gap-3">
+      <a routerLink="/teacher/dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="sc-page-title">All Students Overview</h1>
+        <p class="sc-page-subtitle">Manage all students across your classes</p>
+      </div>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Summary Stats -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-primary">{{ allStudents.length }}</div>
+              <div class="sc-stat-label">Total Students</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-success">{{ classes.length }}</div>
+              <div class="sc-stat-label">Classes</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-info">{{ getAverageStudentsPerClass() }}</div>
+              <div class="sc-stat-label">Avg per Class</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-warning">{{ getDepartmentCount() }}</div>
+              <div class="sc-stat-label">Departments</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card sc-card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Search Students</label>
+              <input type="text" class="form-control" [(ngModel)]="searchTerm" 
+                     (input)="onSearchChange()" placeholder="Search by name, email, or roll number...">
+            </div>
+           
+          </div>
+        </div>
+      </div>
+
+      <!-- Students Table -->
+      <div class="card sc-card">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h6 class="mb-0 fw-600">
+            <i class="bi bi-people me-2 text-success"></i>
+            Students ({{ filteredStudents.length }})
+          </h6>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="filteredStudents.length === 0" class="text-center py-5 text-muted">
+            <i class="bi bi-people display-4 opacity-25 d-block mb-2"></i>
+            <p>No students found matching your criteria.</p>
+          </div>
+
+          <div class="table-responsive" *ngIf="filteredStudents.length > 0">
+            <table class="table table-hover mb-0 sc-table">
+              <thead>
+                <tr>
+                  <th class="px-4">#</th>
+                  <th>Roll Number</th>
+                  <th>Student Name</th>
+                  <th>Email</th>
+                
+                  <th>Department</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let student of filteredStudents; let i = index">
+                  <td class="px-4 text-muted">{{ i + 1 }}</td>
+                  <td>
+                    <span class="badge bg-light text-dark">{{ student.rollNumber }}</span>
+                  </td>
+                  <td>
+                    <div class="fw-500">{{ student.fullName }}</div>
+                  </td>
+                  <td>
+                    <span class="text-muted">{{ student.email || 'N/A' }}</span>
+                  </td>
+                  
+                  <td>
+                    <span class="text-muted">{{ student.department || 'N/A' }}</span>
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <a [routerLink]="['/teacher/class', student.classId, 'students']" 
+                         class="btn btn-outline-primary" title="Manage in Class">
+                        <i class="bi bi-gear"></i>
+                      </a>
+                      <a [routerLink]="['/teacher/class', student.classId, 'attendance']" 
+                         class="btn btn-outline-success" title="Attendance">
+                        <i class="bi bi-clipboard-check"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

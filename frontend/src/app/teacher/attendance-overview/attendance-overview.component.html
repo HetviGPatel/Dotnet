@@ -1,0 +1,214 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header">
+      <h1 class="sc-page-title">
+        <i class="bi bi-clipboard-data me-2 text-success"></i>Attendance Reports
+      </h1>
+      <p class="sc-page-subtitle">View and download attendance reports for your classes</p>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert alert-success py-2" *ngIf="success">
+      <i class="bi bi-check-circle me-2"></i>{{ success }}
+    </div>
+    <div class="alert alert-danger py-2" *ngIf="error">
+      <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <div class="row g-4" *ngIf="!loading">
+      <!-- Filters Sidebar -->
+      <div class="col-lg-3">
+        <div class="card sc-card">
+          <div class="card-header bg-white py-3 border-bottom">
+            <h6 class="mb-0 fw-600">
+              <i class="bi bi-funnel me-2 text-primary"></i>Filters
+            </h6>
+          </div>
+          <div class="card-body">
+            <!-- Class Selection -->
+            <div class="mb-3">
+              <label class="form-label fw-600">Select Class</label>
+              <select class="form-select" [(ngModel)]="selectedClassId" (change)="onClassChange()">
+                <option value="">-- Select Class --</option>
+                <option *ngFor="let cls of classes" [value]="cls.id">
+                  {{ cls.className }}
+                  <span *ngIf="cls.section"> - {{ cls.section }}</span>
+                </option>
+              </select>
+            </div>
+
+            <!-- Single Date -->
+            <div class="mb-3">
+              <label class="form-label fw-600">Select Date</label>
+              <input type="date" class="form-control" [(ngModel)]="selectedDate" (change)="onDateChange()">
+              <small class="text-muted">View attendance for a specific date</small>
+            </div>
+
+            <hr>
+
+            <!-- Download Buttons -->
+            <div class="d-grid gap-2">
+              <button class="btn btn-success btn-sm" 
+                      (click)="downloadExcel()" 
+                      [disabled]="!selectedClassId || downloading">
+                <span *ngIf="downloading" class="spinner-border spinner-border-sm me-2"></span>
+                <i class="bi bi-file-earmark-excel me-2" *ngIf="!downloading"></i>
+                Download Excel
+              </button>
+              <button class="btn btn-primary btn-sm" 
+                      (click)="downloadCSV()" 
+                      [disabled]="!selectedClassId || downloading">
+                <span *ngIf="downloading" class="spinner-border spinner-border-sm me-2"></span>
+                <i class="bi bi-file-earmark-text me-2" *ngIf="!downloading"></i>
+                Download CSV
+              </button>
+            </div>
+            <small class="text-muted d-block mt-2">
+              <i class="bi bi-info-circle me-1"></i>Downloads last 30 days
+            </small>
+          </div>
+        </div>
+
+        <!-- Selected Class Info -->
+        <div class="card sc-card mt-3" *ngIf="selectedClass">
+          <div class="card-body">
+            <h6 class="fw-600 mb-2">{{ selectedClass.className }}</h6>
+            <div class="text-muted small">
+              <div *ngIf="selectedClass.section">
+                <i class="bi bi-tag me-1"></i>Section: {{ selectedClass.section }}
+              </div>
+              <div *ngIf="selectedClass.subject">
+                <i class="bi bi-book me-1"></i>Subject: {{ selectedClass.subject }}
+              </div>
+              <div class="mt-2">
+                <span class="badge bg-primary">{{ selectedClass.studentCount }} students</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Table -->
+      <div class="col-lg-9">
+        <div class="card sc-card">
+          <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-600">
+              <i class="bi bi-table me-2 text-info"></i>Attendance Summary
+            </h6>
+            <span class="badge bg-secondary" *ngIf="attendanceSummary.length > 0">
+              {{ attendanceSummary.length }} students
+            </span>
+          </div>
+          <div class="card-body p-0">
+            <!-- Loading State -->
+            <div *ngIf="loadingAttendance" class="text-center py-5">
+              <div class="spinner-border text-primary"></div>
+              <p class="text-muted mt-2">Loading attendance data...</p>
+            </div>
+
+            <!-- No Class Selected -->
+            <div *ngIf="!selectedClassId && !loadingAttendance" class="text-center py-5">
+              <i class="bi bi-funnel display-4 text-muted opacity-25"></i>
+              <p class="text-muted mt-3">Please select a class to view attendance</p>
+            </div>
+
+            <!-- No Students -->
+            <div *ngIf="selectedClassId && !loadingAttendance && attendanceSummary.length === 0" class="text-center py-5">
+              <i class="bi bi-people display-4 text-muted opacity-25"></i>
+              <p class="text-muted mt-3">No students found in this class</p>
+            </div>
+
+            <!-- Attendance Table -->
+            <div *ngIf="!loadingAttendance && attendanceSummary.length > 0" class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="px-4">#</th>
+                    <th>Roll Number</th>
+                    <th>Student Name</th>
+                    <th class="text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let record of attendanceSummary; let i = index">
+                    <td class="px-4 text-muted">{{ i + 1 }}</td>
+                    <td>
+                      <span class="badge bg-light text-dark">{{ record.rollNumber }}</span>
+                    </td>
+                    <td class="fw-500">{{ record.studentName }}</td>
+                    <td class="text-center">
+                      <span class="badge" 
+                            [class.bg-success]="record.present === 1"
+                            [class.bg-danger]="record.absent === 1"
+                            [class.bg-warning]="record.late === 1"
+                            [class.bg-secondary]="record.present === 0 && record.absent === 0 && record.late === 0">
+                        <span *ngIf="record.present === 1">Present</span>
+                        <span *ngIf="record.absent === 1">Absent</span>
+                        <span *ngIf="record.late === 1">Late</span>
+                        <span *ngIf="record.present === 0 && record.absent === 0 && record.late === 0">Not Marked</span>
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row g-3 mt-3" *ngIf="attendanceSummary.length > 0">
+          <div class="col-md-3">
+            <div class="card sc-card text-center">
+              <div class="card-body">
+                <i class="bi bi-people display-6 text-primary"></i>
+                <h4 class="mt-2 mb-0">{{ attendanceSummary.length }}</h4>
+                <small class="text-muted">Total Students</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card sc-card text-center">
+              <div class="card-body">
+                <i class="bi bi-check-circle display-6 text-success"></i>
+                <h4 class="mt-2 mb-0">{{ getTotalPresent() }}</h4>
+                <small class="text-muted">Total Present</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card sc-card text-center">
+              <div class="card-body">
+                <i class="bi bi-x-circle display-6 text-danger"></i>
+                <h4 class="mt-2 mb-0">{{ getTotalAbsent() }}</h4>
+                <small class="text-muted">Total Absent</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card sc-card text-center">
+              <div class="card-body">
+                <i class="bi bi-clock display-6 text-warning"></i>
+                <h4 class="mt-2 mb-0">{{ getTotalLate() }}</h4>
+                <small class="text-muted">Total Late</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Classes Message -->
+    <div *ngIf="!loading && classes.length === 0" class="card sc-card text-center py-5">
+      <i class="bi bi-collection display-4 text-muted opacity-25 mb-3"></i>
+      <h5 class="text-muted">No Classes Found</h5>
+      <p class="text-muted">You don't have any classes yet. Create a class first to view attendance reports.</p>
+      <a routerLink="/teacher/classes" class="btn btn-primary mt-3">
+        <i class="bi bi-plus-circle me-2"></i>Create Class
+      </a>
+    </div>
+  </div>
+</div>

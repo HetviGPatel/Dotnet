@@ -1,0 +1,168 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center gap-3">
+      <a [routerLink]="['/teacher/classes']" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="sc-page-title">Take Attendance</h1>
+        <p class="sc-page-subtitle" *ngIf="cls">{{ cls.className }} &bull; {{ cls.subject }} &bull; Section {{ cls.section }}</p>
+      </div>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Alerts -->
+      <div class="alert alert-success py-2" *ngIf="success">{{ success }}</div>
+      <div class="alert alert-danger py-2" *ngIf="error">{{ error }}</div>
+
+      <div class="row g-4">
+        <!-- Date & Controls -->
+        <div class="col-lg-3">
+          <div class="card sc-card">
+            <div class="card-body">
+              <label class="form-label fw-600">Select Date</label>
+              <input type="date" class="form-control mb-3" [(ngModel)]="selectedDate" (change)="onDateChange()">
+
+              <div class="d-grid gap-2">
+                <p class="text-muted-sm mb-2 fw-600">Quick Mark All:</p>
+                <button class="btn btn-sm btn-success" (click)="markAll('Present')">
+                  <i class="bi bi-check-all me-1"></i> All Present
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="markAll('Absent')">
+                  <i class="bi bi-x-circle me-1"></i> All Absent
+                </button>
+                <button class="btn btn-sm btn-warning" (click)="markAll('Late')">
+                  <i class="bi bi-clock me-1"></i> All Late
+                </button>
+              </div>
+
+              <hr>
+              <!-- Summary -->
+              <p class="text-muted-sm fw-600 mb-2">Summary</p>
+              <div class="d-flex flex-column gap-1 small">
+                <div class="d-flex justify-content-between">
+                  <span class="text-success">Present:</span>
+                  <span class="fw-600">{{ countStatus('Present') }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-danger">Absent:</span>
+                  <span class="fw-600">{{ countStatus('Absent') }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-warning">Late:</span>
+                  <span class="fw-600">{{ countStatus('Late') }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-muted">Not Marked:</span>
+                  <span class="fw-600">{{ countStatus('Not Marked') }}</span>
+                </div>
+              </div>
+              <div class="mt-2 small text-muted border-top pt-2">
+                <div class="d-flex justify-content-between">
+                  <span>Total Students:</span>
+                  <span class="fw-600">{{ totalStudents }}</span>
+                </div>
+              </div>
+
+              <hr>
+              <!-- Download Reports -->
+              <p class="text-muted-sm fw-600 mb-2">Download Reports</p>
+              <div class="d-grid gap-2">
+                <button class="btn btn-sm btn-outline-success" (click)="downloadExcel()">
+                  <i class="bi bi-file-earmark-excel me-1"></i> Excel Report
+                </button>
+                <button class="btn btn-sm btn-outline-primary" (click)="downloadCSV()">
+                  <i class="bi bi-file-earmark-text me-1"></i> CSV Report
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="col-lg-9">
+          <div class="card sc-card">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+              <h6 class="mb-0 fw-600">
+                <i class="bi bi-clipboard-check me-2 text-success"></i>
+                Student Attendance — {{ selectedDate | date:'fullDate' }}
+              </h6>
+              <span class="badge bg-secondary">{{ totalStudents }} students</span>
+            </div>
+            <div class="card-body p-0">
+              <div *ngIf="studentsWithAttendance.length === 0" class="text-center py-5 text-muted">
+                <i class="bi bi-people display-4 opacity-25 d-block mb-2"></i>
+                <p>No students found in this class.</p>
+                <small>Make sure students are enrolled in this class.</small>
+              </div>
+
+              <div class="table-responsive" *ngIf="studentsWithAttendance.length > 0">
+                <table class="table table-hover mb-0 sc-table">
+                  <thead>
+                    <tr>
+                      <th class="px-4">#</th>
+                      <th>Roll Number</th>
+                      <th>Student Name</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let student of studentsWithAttendance; let i = index">
+                      <td class="px-4 text-muted">{{ i + 1 }}</td>
+                      <td>
+                        <span class="badge bg-light text-dark">{{ student.rollNumber }}</span>
+                      </td>
+                      <td>
+                        <div class="fw-500">{{ student.studentName }}</div>
+                        <div class="text-muted small" style="font-size:0.75rem;">
+                          ID: {{ student.studentId | slice:0:8 }}...
+                        </div>
+                      </td>
+                      <td>
+                        <div *ngIf="!student.status" class="mb-2">
+                          <span class="badge bg-secondary">
+                            <i class="bi bi-question-circle me-1"></i>Not Marked
+                          </span>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                          <button *ngFor="let s of statuses" type="button"
+                                  class="btn"
+                                  [ngClass]="student.status === s ? 'btn-' + getStatusColor(s) : 'btn-outline-' + getStatusColor(s)"
+                                  (click)="student.status = s">
+                            {{ s }}
+                          </button>
+                        </div>
+                        <div *ngIf="student.hasAttendance && student.status" class="mt-1">
+                          <small class="text-success">
+                            <i class="bi bi-check-circle-fill me-1"></i>Previously marked
+                          </small>
+                        </div>
+                      </td>
+                      <td>
+                        <input type="text" class="form-control form-control-sm" [(ngModel)]="student.remarks"
+                               placeholder="Optional remarks" style="min-width:140px;">
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-top py-3 d-flex justify-content-end">
+              <button class="btn btn-primary px-4" (click)="saveAttendance()"
+                      [disabled]="saving || studentsWithAttendance.length === 0">
+                <span *ngIf="saving" class="spinner-border spinner-border-sm me-2"></span>
+                <i class="bi bi-floppy me-1" *ngIf="!saving"></i>
+                Save Attendance
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

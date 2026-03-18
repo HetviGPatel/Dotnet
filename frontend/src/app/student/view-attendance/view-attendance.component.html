@@ -1,0 +1,99 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center gap-3">
+      <a routerLink="/student/classes" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="sc-page-title">My Attendance</h1>
+        <p class="sc-page-subtitle" *ngIf="cls">{{ cls.className }} &bull; {{ cls.subject }}</p>
+      </div>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Summary Cards -->
+      <div class="row g-4 mb-4" *ngIf="summary">
+        <div class="col-sm-6 col-lg-3">
+          <div class="sc-stat-card bg-white text-center">
+            <div class="sc-stat-value" [ngStyle]="{'color': getProgressColor()}">{{ attendancePercentage }}%</div>
+            <div class="sc-stat-label">Attendance Rate</div>
+            <div class="progress mt-2" style="height:6px;">
+              <div class="progress-bar" [style.width.%]="attendancePercentage"
+                   [ngStyle]="{'background-color': getProgressColor()}"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="sc-stat-card bg-white text-center">
+            <div class="sc-stat-value text-success">{{ summary.presentCount }}</div>
+            <div class="sc-stat-label">Days Present</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="sc-stat-card bg-white text-center">
+            <div class="sc-stat-value text-danger">{{ summary.absentCount }}</div>
+            <div class="sc-stat-label">Days Absent</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="sc-stat-card bg-white text-center">
+            <div class="sc-stat-value text-warning">{{ summary.lateCount }}</div>
+            <div class="sc-stat-label">Days Late</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Status Warning -->
+      <div class="alert alert-danger d-flex align-items-center gap-2" *ngIf="attendancePercentage < 75 && summary">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>Your attendance is below 75%. Please attend classes regularly to avoid academic penalties.</span>
+      </div>
+
+      <!-- History Table -->
+      <div class="card sc-card">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="mb-0 fw-600"><i class="bi bi-clock-history me-2 text-primary"></i>Attendance History</h6>
+          <span class="badge bg-secondary">{{ attendanceHistory.length }} records</span>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="attendanceHistory.length === 0" class="text-center py-5 text-muted">
+            <i class="bi bi-calendar-x display-4 opacity-25 d-block mb-2"></i>
+            <p>No attendance records for this class yet.</p>
+          </div>
+
+          <div class="table-responsive" *ngIf="attendanceHistory.length > 0">
+            <table class="table table-hover mb-0 sc-table">
+              <thead>
+                <tr>
+                  <th class="px-4">#</th>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th>Status</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let att of attendanceHistory; let i = index">
+                  <td class="px-4 text-muted">{{ i + 1 }}</td>
+                  <td class="fw-600">{{ att.date | date:'MMM d, y' }}</td>
+                  <td class="text-muted">{{ att.date | date:'EEEE' }}</td>
+                  <td>
+                    <span class="d-flex align-items-center gap-2" [ngClass]="getStatusClass(att.status)">
+                      <i class="bi" [ngClass]="getStatusIcon(att.status)"></i>
+                      {{ att.status }}
+                    </span>
+                  </td>
+                  <td class="text-muted">{{ att.remarks || '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

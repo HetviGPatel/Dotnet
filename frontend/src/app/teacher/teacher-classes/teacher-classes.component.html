@@ -1,0 +1,210 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header">
+      <h1 class="sc-page-title"><i class="bi bi-collection me-2 text-primary"></i>My Classes</h1>
+      <p class="sc-page-subtitle">Create and manage your classes, enroll students.</p>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert alert-success py-2" *ngIf="success">{{ success }}</div>
+    <div class="alert alert-danger py-2" *ngIf="error">{{ error }}</div>
+
+    <div class="row g-4">
+      <!-- Create Class Form -->
+      <div class="col-lg-4">
+        <div class="card sc-card h-fit-content">
+          <div class="card-header bg-white py-3 border-bottom">
+            <h6 class="mb-0 fw-600"><i class="bi bi-plus-circle me-2 text-primary"></i>
+              {{ editingClass ? 'Edit Class' : 'Create New Class' }}
+            </h6>
+          </div>
+          <div class="card-body">
+            <!-- Create Form -->
+            <form [formGroup]="createForm" (ngSubmit)="onCreate()" *ngIf="!editingClass">
+              <div class="mb-3">
+                <label class="form-label fw-600">Class Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="className"
+                       placeholder="e.g., Math 101"
+                       [ngClass]="{'is-invalid': createForm.get('className')?.touched && createForm.get('className')?.invalid}">
+                <div class="invalid-feedback">Class name is required.</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-600">Subject</label>
+                <input type="text" class="form-control" formControlName="subject" placeholder="e.g., Mathematics">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-600">Section</label>
+                <input type="text" class="form-control" formControlName="section" placeholder="e.g., A, B, Morning">
+              </div>
+              
+              <!-- Schedule Section -->
+              <div class="mb-3">
+                <label class="form-label fw-600">Days of Week</label>
+                <div class="d-flex flex-wrap gap-2">
+                  <div class="form-check" *ngFor="let day of daysOfWeek">
+                    <input class="form-check-input" type="checkbox" [(ngModel)]="day.checked" [ngModelOptions]="{standalone: true}" [id]="'day-' + day.value">
+                    <label class="form-check-label" [for]="'day-' + day.value">
+                      {{ day.name }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="row mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-600">Start Time</label>
+                  <input type="time" class="form-control" formControlName="startTime">
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-600">End Time</label>
+                  <input type="time" class="form-control" formControlName="endTime">
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label fw-600">Room</label>
+                <input type="text" class="form-control" formControlName="room" placeholder="e.g., Room 101, Lab A">
+              </div>
+              
+              <div class="mb-4">
+                <label class="form-label fw-600">Class Date</label>
+                <input type="date" class="form-control" formControlName="classDate">
+                <small class="text-muted">Starting date for this class</small>
+              </div>
+              
+              <button type="submit" class="btn btn-primary w-100" [disabled]="saving || createForm.invalid">
+                <span *ngIf="saving" class="spinner-border spinner-border-sm me-2"></span>
+                <i class="bi bi-plus-lg me-1" *ngIf="!saving"></i>
+                Create Class
+              </button>
+            </form>
+
+            <!-- Edit Form -->
+            <form [formGroup]="editForm" (ngSubmit)="onUpdate()" *ngIf="editingClass">
+              <div class="mb-3">
+                <label class="form-label fw-600">Class Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="className">
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-600">Subject</label>
+                <input type="text" class="form-control" formControlName="subject">
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-600">Section</label>
+                <input type="text" class="form-control" formControlName="section">
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill" [disabled]="saving">
+                  <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+                  Save Changes
+                </button>
+                <button type="button" class="btn btn-outline-secondary" (click)="cancelEdit()">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classes List -->
+      <div class="col-lg-8">
+        <div class="sc-spinner-overlay" *ngIf="loading">
+          <div class="spinner-border text-primary"></div>
+        </div>
+
+        <div *ngIf="!loading && classes.length === 0" class="card sc-card text-center py-5">
+          <i class="bi bi-collection display-4 text-muted opacity-25 mb-3"></i>
+          <p class="text-muted">No classes yet. Create your first class!</p>
+        </div>
+
+        <div class="row g-3" *ngIf="!loading">
+          <div class="col-md-6" *ngFor="let cls of classes">
+            <div class="card sc-card h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between mb-2">
+                  <div>
+                    <h6 class="fw-700 mb-1">{{ cls.className }}</h6>
+                    <small class="text-muted">
+                      <span *ngIf="cls.subject"><i class="bi bi-book me-1"></i>{{ cls.subject }}</span>
+                      <span *ngIf="cls.section" class="ms-2"><i class="bi bi-tag me-1"></i>{{ cls.section }}</span>
+                    </small>
+                    <div *ngIf="cls.daysOfWeek" class="mt-1">
+                      <small class="text-primary">
+                        <i class="bi bi-calendar-week me-1"></i>{{ cls.daysOfWeek }}
+                      </small>
+                    </div>
+                    <div class="mt-1">
+                      <small class="text-info">
+                        <i class="bi bi-clock me-1"></i>
+                        <span *ngIf="cls.startTime && cls.endTime">{{ cls.startTime }} - {{ cls.endTime }}</span>
+                        <span *ngIf="!cls.startTime && !cls.endTime" class="text-muted">Time not set</span>
+                        <span *ngIf="cls.startTime && !cls.endTime">{{ cls.startTime }}</span>
+                        <span *ngIf="!cls.startTime && cls.endTime">{{ cls.endTime }}</span>
+                      </small>
+                    </div>
+                    <div *ngIf="cls.room" class="mt-1">
+                      <small class="text-secondary">
+                        <i class="bi bi-geo-alt me-1"></i>{{ cls.room }}
+                      </small>
+                    </div>
+                    <div *ngIf="cls.nextClassDate" class="mt-1">
+                      <small class="text-success">
+                        <i class="bi bi-calendar-event me-1"></i>Next: {{ cls.nextClassDate }}
+                      </small>
+                    </div>
+                  </div>
+                  <span class="badge bg-primary rounded-pill">{{ cls.studentCount }} students</span>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+                  <a [routerLink]="['/teacher/class', cls.id, 'students']"
+                     class="btn btn-sm btn-outline-info flex-fill">
+                    <i class="bi bi-people me-1"></i>Students
+                  </a>
+                  <a [routerLink]="['/teacher/class', cls.id, 'attendance']"
+                     class="btn btn-sm btn-outline-success flex-fill">
+                    <i class="bi bi-clipboard-check me-1"></i>Attendance
+                  </a>
+                  <a [routerLink]="['/teacher/class', cls.id, 'create-assignment']"
+                     class="btn btn-sm btn-outline-primary flex-fill">
+                    <i class="bi bi-file-earmark-plus me-1"></i>Assignment
+                  </a>
+                  <a [routerLink]="['/teacher/class', cls.id, 'announcements']"
+                     class="btn btn-sm btn-outline-warning flex-fill">
+                    <i class="bi bi-megaphone me-1"></i>Announce
+                  </a>
+                </div>
+                
+                <!-- Download & Edit Actions -->
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <div class="btn-group flex-fill" role="group">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                            type="button" 
+                            data-bs-toggle="dropdown" 
+                            aria-expanded="false">
+                      <i class="bi bi-download me-1"></i>Download
+                    </button>
+                    <ul class="dropdown-menu">
+                      <li><a class="dropdown-item" (click)="downloadAttendanceExcel(cls.id, cls.className)">
+                        <i class="bi bi-file-earmark-excel me-2 text-success"></i>Excel Report
+                      </a></li>
+                      <li><a class="dropdown-item" (click)="downloadAttendanceCSV(cls.id, cls.className)">
+                        <i class="bi bi-file-earmark-text me-2 text-primary"></i>CSV Report
+                      </a></li>
+                    </ul>
+                  </div>
+                  <button class="btn btn-sm btn-outline-secondary" (click)="openEdit(cls)" title="Edit">
+                    <i class="bi bi-pencil me-1"></i>Edit
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteClass(cls.id)" title="Delete">
+                    <i class="bi bi-trash me-1"></i>Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

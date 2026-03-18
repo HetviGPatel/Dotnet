@@ -1,0 +1,126 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center gap-3">
+      <a routerLink="/teacher/dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="sc-page-title">All Announcements</h1>
+        <p class="sc-page-subtitle">Manage announcements across all your classes</p>
+      </div>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Summary Stats -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-primary">{{ announcements.length }}</div>
+              <div class="sc-stat-label">Total Announcements</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-success">{{ getRecentCount() }}</div>
+              <div class="sc-stat-label">This Week</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-danger">{{ getImportanceCount('High') }}</div>
+              <div class="sc-stat-label">High Priority</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-warning">{{ getImportanceCount('Medium') }}</div>
+              <div class="sc-stat-label">Medium Priority</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card sc-card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Filter by Class</label>
+              <select class="form-control" [(ngModel)]="selectedClass" (change)="onClassChange()">
+                <option value="">All Classes</option>
+                <option *ngFor="let cls of classes" [value]="cls.id">{{ cls.className }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Filter by Importance</label>
+              <select class="form-control" [(ngModel)]="selectedImportance" (change)="onImportanceChange()">
+                <option value="">All Priorities</option>
+                <option value="High">High Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="Low">Low Priority</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Announcements List -->
+      <div class="card sc-card">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h6 class="mb-0 fw-600">
+            <i class="bi bi-megaphone me-2 text-warning"></i>
+            Announcements ({{ filteredAnnouncements.length }})
+          </h6>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="filteredAnnouncements.length === 0" class="text-center py-5 text-muted">
+            <i class="bi bi-megaphone display-4 opacity-25 d-block mb-2"></i>
+            <p>No announcements found matching your criteria.</p>
+          </div>
+
+          <div class="list-group list-group-flush" *ngIf="filteredAnnouncements.length > 0">
+            <div *ngFor="let announcement of filteredAnnouncements" 
+                 class="list-group-item px-4 py-3">
+              <div class="d-flex align-items-start justify-content-between gap-3">
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <h6 class="fw-600 mb-0">{{ announcement.title }}</h6>
+                    <span class="badge rounded-pill" [ngClass]="getImportanceClass(announcement.importance)">
+                      {{ announcement.importance }}
+                    </span>
+                  </div>
+                  <p class="text-muted mb-2" style="font-size:0.9rem;">{{ announcement.content }}</p>
+                  <div class="d-flex align-items-center gap-3" style="font-size:0.85rem;">
+                    <span class="text-muted">
+                      <i class="bi bi-calendar me-1"></i>{{ announcement.postedAt | date:'MMM d, y' }}
+                    </span>
+                    <span class="text-muted">
+                      <i class="bi bi-book me-1"></i>{{ announcement.className }}
+                    </span>
+                  </div>
+                </div>
+                <div class="btn-group btn-group-sm">
+                  <a [routerLink]="['/teacher/class', announcement.classId, 'announcements']" 
+                     class="btn btn-outline-primary" title="Manage">
+                    <i class="bi bi-gear"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

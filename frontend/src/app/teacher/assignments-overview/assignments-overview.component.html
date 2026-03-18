@@ -1,0 +1,173 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <a routerLink="/teacher/dashboard" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+          <h1 class="sc-page-title">All Assignments</h1>
+          <p class="sc-page-subtitle">Manage assignments across all your classes</p>
+        </div>
+      </div>
+      <div>
+        <button class="btn btn-primary" (click)="showClassSelector = true">
+          <i class="bi bi-plus-circle me-2"></i>
+          Create Assignment
+        </button>
+      </div>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Summary Stats -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-primary">{{ assignments.length }}</div>
+              <div class="sc-stat-label">Total Assignments</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-success">{{ getActiveCount() }}</div>
+              <div class="sc-stat-label">Active</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-warning">{{ getDueSoonCount() }}</div>
+              <div class="sc-stat-label">Due Soon</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-danger">{{ getOverdueCount() }}</div>
+              <div class="sc-stat-label">Overdue</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card sc-card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Filter by Class</label>
+              <select class="form-control" [(ngModel)]="selectedClass" (change)="onClassChange()">
+                <option value="">All Classes</option>
+                <option *ngFor="let cls of classes" [value]="cls.id">{{ cls.className }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Filter by Status</label>
+              <select class="form-control" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="due-soon">Due Soon</option>
+                <option value="overdue">Overdue</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assignments List -->
+      <div class="card sc-card">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h6 class="mb-0 fw-600">
+            <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+            Assignments ({{ filteredAssignments.length }})
+          </h6>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="filteredAssignments.length === 0" class="text-center py-5 text-muted">
+            <i class="bi bi-file-earmark-text display-4 opacity-25 d-block mb-2"></i>
+            <p>No assignments found matching your criteria.</p>
+          </div>
+
+          <div class="list-group list-group-flush" *ngIf="filteredAssignments.length > 0">
+            <div *ngFor="let assignment of filteredAssignments" 
+                 class="list-group-item px-4 py-3">
+              <div class="d-flex align-items-start justify-content-between gap-3">
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <h6 class="fw-600 mb-0">{{ assignment.title }}</h6>
+                    <span class="badge rounded-pill" [ngClass]="getStatusClass(assignment)">
+                      {{ getStatusText(assignment) }}
+                    </span>
+                  </div>
+                  <p class="text-muted mb-2" style="font-size:0.9rem;">{{ assignment.description }}</p>
+                  <div class="d-flex align-items-center gap-3" style="font-size:0.85rem;">
+                    <span class="text-muted">
+                      <i class="bi bi-calendar me-1"></i>Due: {{ assignment.dueDate | date:'MMM d, y' }}
+                    </span>
+                    <span class="text-muted">
+                      <i class="bi bi-award me-1"></i>{{ assignment.maxMarks }} marks
+                    </span>
+                    <span class="text-muted">
+                      <i class="bi bi-book me-1"></i>{{ assignment.className }}
+                    </span>
+                    <span class="text-muted">
+                      <i class="bi bi-clock me-1"></i>Created: {{ assignment.createdAt | date:'MMM d' }}
+                    </span>
+                  </div>
+                </div>
+                <div class="btn-group btn-group-sm">
+                  <a [routerLink]="['/teacher/assignment', assignment.id, 'submissions']" 
+                     class="btn btn-outline-success" title="View Submissions">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a [routerLink]="['/teacher/class', assignment.classId, 'create-assignment']" 
+                     class="btn btn-outline-primary" title="Manage">
+                    <i class="bi bi-gear"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+
+<!-- Class Selector Modal -->
+<div class="modal fade show d-block" *ngIf="showClassSelector" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Select Class for New Assignment</h5>
+        <button type="button" class="btn-close" (click)="showClassSelector = false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted mb-3">Choose which class you want to create an assignment for:</p>
+        <div class="list-group">
+          <a *ngFor="let cls of classes" 
+             [routerLink]="['/teacher/class', cls.id, 'create-assignment']"
+             class="list-group-item list-group-item-action">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <h6 class="mb-1">{{ cls.className }}</h6>
+                <small class="text-muted">{{ cls.subject }} - Section {{ cls.section }}</small>
+              </div>
+              <i class="bi bi-arrow-right"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

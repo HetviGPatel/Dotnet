@@ -1,0 +1,164 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+/* ─── Design Tokens ─────────────────────────────────────────── */
+:root {
+  --sc-primary: #4361ee;
+  --sc-primary-dark: #3a0ca3;
+  --sc-secondary: #7209b7;
+  --sc-success: #2dc653;
+  --sc-danger: #f72585;
+  --sc-warning: #f8961e;
+  --sc-info: #4cc9f0;
+  --sc-dark: #1a1a2e;
+  --sc-dark-hover: #16213e;
+  --sc-light: #f0f2f5;
+  --sc-card-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+  --sc-radius: 12px;
+  --sc-navbar-height: 60px;
+}
+
+/* Override Bootstrap primary */
+.btn-primary { background-color: var(--sc-primary); border-color: var(--sc-primary); }
+.btn-primary:hover { background-color: var(--sc-primary-dark); border-color: var(--sc-primary-dark); }
+.text-primary { color: var(--sc-primary) !important; }
+.bg-primary { background-color: var(--sc-primary) !important; }
+
+/* ─── Global Base ─────────────────────────────────────────────── */
+body {
+  background-color: var(--sc-light);
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+}
+
+/* ─── Page Layout ─────────────────────────────────────────────── */
+.sc-page {
+  min-height: calc(100vh - var(--sc-navbar-height));
+  padding: 2rem 1.5rem;
+}
+
+.sc-page-header {
+  margin-bottom: 1.75rem;
+}
+
+.sc-page-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--sc-dark);
+  margin-bottom: 0.25rem;
+}
+
+.sc-page-subtitle {
+  color: #6c757d;
+  font-size: 0.95rem;
+}
+
+/* ─── Cards ───────────────────────────────────────────────────── */
+.sc-card {
+  border: none;
+  border-radius: var(--sc-radius);
+  box-shadow: var(--sc-card-shadow);
+}
+
+.sc-stat-card {
+  border: none;
+  border-radius: var(--sc-radius);
+  box-shadow: var(--sc-card-shadow);
+  padding: 1.5rem;
+  transition: transform 0.2s;
+}
+
+.sc-stat-card:hover { transform: translateY(-2px); }
+
+.sc-stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.sc-stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sc-stat-label {
+  font-size: 0.85rem;
+  color: #6c757d;
+  margin-top: 0.25rem;
+}
+
+/* ─── Importance Badges ───────────────────────────────────────── */
+.badge-high   { background-color: var(--sc-danger)   !important; color: #fff; }
+.badge-medium { background-color: var(--sc-warning)  !important; color: #fff; }
+.badge-low    { background-color: var(--sc-info)     !important; color: #fff; }
+
+/* ─── Importance Border Highlight ───────────────────────────────── */
+.importance-High   { border-left: 4px solid var(--sc-danger) !important; }
+.importance-Medium { border-left: 4px solid var(--sc-warning) !important; }
+.importance-Low    { border-left: 4px solid var(--sc-info)   !important; }
+
+/* ─── Attendance Status Colors ───────────────────────────────── */
+.status-Present { color: var(--sc-success); font-weight: 600; }
+.status-Absent  { color: var(--sc-danger);  font-weight: 600; }
+.status-Late    { color: var(--sc-warning); font-weight: 600; }
+
+/* ─── Auth Layout ─────────────────────────────────────────────── */
+.sc-auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--sc-dark) 0%, var(--sc-primary-dark) 100%);
+}
+
+.sc-auth-card {
+  width: 100%;
+  max-width: 440px;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.sc-auth-logo {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--sc-primary);
+  letter-spacing: -0.5px;
+}
+
+/* ─── Spinner Overlay ─────────────────────────────────────────── */
+.sc-spinner-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+/* ─── Table Enhancements ─────────────────────────────────────── */
+.sc-table th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6c757d;
+}
+
+/* ─── Form Styling ────────────────────────────────────────────── */
+.form-control:focus, .form-select:focus {
+  border-color: var(--sc-primary);
+  box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.2);
+}
+
+/* ─── Progress Bar ────────────────────────────────────────────── */
+.progress { border-radius: 100px; }
+.progress-bar { background-color: var(--sc-primary); }
+
+/* ─── Utilities ───────────────────────────────────────────────── */
+.cursor-pointer { cursor: pointer; }
+.fw-600 { font-weight: 600; }
+.text-muted-sm { font-size: 0.85rem; color: #6c757d; }

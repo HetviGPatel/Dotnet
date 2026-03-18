@@ -1,0 +1,19 @@
+.sc-navbar {
+  background-color: var(--sc-dark) !important;
+  height: var(--sc-navbar-height);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+.text-white-75 {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.active-link {
+  color: #fff !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.nav-link:hover {
+  color: #fff !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}

@@ -1,0 +1,119 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center gap-3">
+      <a routerLink="/student/dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="sc-page-title">My Attendance</h1>
+        <p class="sc-page-subtitle">Track your attendance across all classes</p>
+      </div>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Summary Stats -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value" [ngClass]="'text-' + getAttendanceBadgeColor()">{{ attendancePercentage }}%</div>
+              <div class="sc-stat-label">Overall Attendance</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-success">{{ getStatusCount('Present') }}</div>
+              <div class="sc-stat-label">Present Days</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-warning">{{ getStatusCount('Late') }}</div>
+              <div class="sc-stat-label">Late Days</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center">
+            <div class="card-body">
+              <div class="sc-stat-value text-danger">{{ getStatusCount('Absent') }}</div>
+              <div class="sc-stat-label">Absent Days</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card sc-card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Filter by Class</label>
+              <select class="form-control" [(ngModel)]="selectedClass" (change)="onClassChange()">
+                <option value="">All Classes</option>
+                <option *ngFor="let cls of classes" [value]="cls.id">{{ cls.className }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Filter by Status</label>
+              <select class="form-control" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
+                <option value="">All Statuses</option>
+                <option value="Present">Present</option>
+                <option value="Late">Late</option>
+                <option value="Absent">Absent</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance List -->
+      <div class="card sc-card">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h6 class="mb-0 fw-600">
+            <i class="bi bi-calendar-check me-2 text-success"></i>
+            Attendance Records ({{ filteredAttendance.length }})
+          </h6>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="filteredAttendance.length === 0" class="text-center py-5 text-muted">
+            <i class="bi bi-calendar-check display-4 opacity-25 d-block mb-2"></i>
+            <p>No attendance records found matching your criteria.</p>
+          </div>
+
+          <div class="list-group list-group-flush" *ngIf="filteredAttendance.length > 0">
+            <div *ngFor="let att of filteredAttendance" 
+                 class="list-group-item px-4 py-3">
+              <div class="d-flex align-items-center justify-content-between gap-3">
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <h6 class="fw-600 mb-0">{{ att.className || 'Unknown Class' }}</h6>
+                    <span class="badge rounded-pill" [ngClass]="getStatusClass(att.status)">
+                      {{ att.status }}
+                    </span>
+                  </div>
+                  <div class="d-flex align-items-center gap-3" style="font-size:0.85rem;">
+                    <span class="text-muted">
+                      <i class="bi bi-calendar me-1"></i>{{ att.date | date:'MMM d, y' }}
+                    </span>
+                    <span class="text-muted" *ngIf="att.remarks">
+                      <i class="bi bi-chat-left-text me-1"></i>{{ att.remarks }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

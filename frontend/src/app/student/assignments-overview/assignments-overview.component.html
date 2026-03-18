@@ -1,0 +1,134 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center gap-3">
+      <a routerLink="/student/dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div>
+        <h1 class="sc-page-title">My Assignments</h1>
+        <p class="sc-page-subtitle">Track assignments across all your classes</p>
+      </div>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Summary Stats -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="card sc-card text-center sc-clickable" (click)="filterByStatus('')" 
+               [class.border-primary]="selectedStatus === ''" style="cursor: pointer;">
+            <div class="card-body">
+              <div class="sc-stat-value text-primary">{{ assignments.length }}</div>
+              <div class="sc-stat-label">Total Assignments</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center sc-clickable" (click)="filterByStatus('pending')"
+               [class.border-warning]="selectedStatus === 'pending'" style="cursor: pointer;">
+            <div class="card-body">
+              <div class="sc-stat-value text-warning">{{ getPendingCount() }}</div>
+              <div class="sc-stat-label">Pending</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center sc-clickable" (click)="filterByStatus('submitted')"
+               [class.border-success]="selectedStatus === 'submitted'" style="cursor: pointer;">
+            <div class="card-body">
+              <div class="sc-stat-value text-success">{{ getSubmittedCount() }}</div>
+              <div class="sc-stat-label">Submitted</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card sc-card text-center sc-clickable" (click)="filterByStatus('overdue')"
+               [class.border-danger]="selectedStatus === 'overdue'" style="cursor: pointer;">
+            <div class="card-body">
+              <div class="sc-stat-value text-danger">{{ getOverdueCount() }}</div>
+              <div class="sc-stat-label">Overdue</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card sc-card mb-4">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Filter by Class</label>
+              <select class="form-control" [(ngModel)]="selectedClass" (change)="onClassChange()">
+                <option value="">All Classes</option>
+                <option *ngFor="let cls of classes" [value]="cls.id">{{ cls.className }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Filter by Status</label>
+              <select class="form-control" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="submitted">Submitted</option>
+                <option value="due-soon">Due Soon</option>
+                <option value="overdue">Overdue</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assignments List -->
+      <div class="card sc-card">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h6 class="mb-0 fw-600">
+            <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+            Assignments ({{ filteredAssignments.length }})
+          </h6>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="filteredAssignments.length === 0" class="text-center py-5 text-muted">
+            <i class="bi bi-file-earmark-text display-4 opacity-25 d-block mb-2"></i>
+            <p>No assignments found matching your criteria.</p>
+          </div>
+
+          <div class="list-group list-group-flush" *ngIf="filteredAssignments.length > 0">
+            <div *ngFor="let assignment of filteredAssignments" 
+                 class="list-group-item px-4 py-3">
+              <div class="d-flex align-items-start justify-content-between gap-3">
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <h6 class="fw-600 mb-0">{{ assignment.title }}</h6>
+                    <span class="badge rounded-pill" [ngClass]="getStatusClass(assignment)">
+                      {{ getStatusText(assignment) }}
+                    </span>
+                  </div>
+                  <p class="text-muted mb-2" style="font-size:0.9rem;">{{ assignment.description }}</p>
+                  <div class="d-flex align-items-center gap-3" style="font-size:0.85rem;">
+                    <span class="text-muted">
+                      <i class="bi bi-calendar me-1"></i>Due: {{ assignment.dueDate | date:'MMM d, y' }}
+                    </span>
+                    <span class="text-muted">
+                      <i class="bi bi-award me-1"></i>{{ assignment.maxMarks }} marks
+                    </span>
+                    <span class="text-muted">
+                      <i class="bi bi-book me-1"></i>{{ assignment.className }}
+                    </span>
+                  </div>
+                </div>
+                <div class="btn-group btn-group-sm">
+                  <a [routerLink]="['/student/class', assignment.classId, 'assignments']" 
+                     class="btn btn-outline-primary" title="View Details">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

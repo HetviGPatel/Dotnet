@@ -1,0 +1,205 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header d-flex align-items-center justify-content-between">
+      <div>
+        <h1 class="sc-page-title">Welcome, {{ fullName }}! 🎓</h1>
+        <p class="sc-page-subtitle">Track your academics — attendance, assignments, and announcements.</p>
+      </div>
+      <a routerLink="/student/classes" class="btn btn-primary">
+        <i class="bi bi-journal-bookmark me-1"></i> My Classes
+      </a>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <!-- Absence Alerts -->
+      <div *ngIf="recentAbsences.length > 0" class="alert alert-danger d-flex align-items-start gap-3 mb-4">
+        <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.5rem;"></i>
+        <div class="flex-fill">
+          <h6 class="mb-2 fw-600">⚠️ Absence Notifications</h6>
+          <p class="mb-2">You have been marked absent in the following classes:</p>
+          <ul class="mb-0">
+            <li *ngFor="let absence of recentAbsences">
+              <strong>{{ absence.className }}</strong> - {{ absence.date | date:'MMM d, y' }}
+              <span *ngIf="absence.remarks" class="text-muted"> ({{ absence.remarks }})</span>
+            </li>
+          </ul>
+          <small class="text-muted d-block mt-2">
+            <i class="bi bi-info-circle me-1"></i>
+            Please contact your teacher if you believe this is an error.
+          </small>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <a routerLink="/student/classes" class="text-decoration-none">
+            <div class="sc-stat-card bg-white d-flex align-items-center gap-3 hover-card">
+              <div class="sc-stat-icon" style="background:rgba(67,97,238,0.12);">
+                <i class="bi bi-journal-bookmark-fill" style="color:#4361ee;"></i>
+              </div>
+              <div>
+                <div class="sc-stat-value text-primary">{{ classes.length }}</div>
+                <div class="sc-stat-label">Enrolled Classes</div>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <a [routerLink]="getAttendanceRoute()" class="text-decoration-none">
+            <div class="sc-stat-card bg-white d-flex align-items-center gap-3 hover-card">
+              <div class="sc-stat-icon" [ngStyle]="{'background': 'rgba(' + (attendancePercentage >= 75 ? '44,198,83' : attendancePercentage >= 60 ? '248,150,30' : '247,37,133') + ',0.12)'}">
+                <i class="bi bi-calendar-check-fill" [ngStyle]="{'color': attendancePercentage >= 75 ? '#2dc653' : attendancePercentage >= 60 ? '#f8961e' : '#f72585'}"></i>
+              </div>
+              <div>
+                <div class="sc-stat-value" [ngClass]="'text-' + getAttendanceBadgeColor()">{{ attendancePercentage }}%</div>
+                <div class="sc-stat-label">Attendance Rate</div>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <a [routerLink]="getAssignmentsRoute()" class="text-decoration-none">
+            <div class="sc-stat-card bg-white d-flex align-items-center gap-3 hover-card">
+              <div class="sc-stat-icon" style="background:rgba(248,150,30,0.12);">
+                <i class="bi bi-file-earmark-text-fill" style="color:#f8961e;"></i>
+              </div>
+              <div>
+                <div class="sc-stat-value" style="color:#f8961e;">{{ pendingAssignments.length }}</div>
+                <div class="sc-stat-label">Pending Assignments</div>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <a [routerLink]="getAnnouncementsRoute()" class="text-decoration-none">
+            <div class="sc-stat-card bg-white d-flex align-items-center gap-3 hover-card">
+              <div class="sc-stat-icon" style="background:rgba(76,201,240,0.12);">
+                <i class="bi bi-megaphone-fill" style="color:#4cc9f0;"></i>
+              </div>
+              <div>
+                <div class="sc-stat-value" style="color:#4cc9f0;">{{ announcements.length }}</div>
+                <div class="sc-stat-label">New Announcements</div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Attendance Progress -->
+        <div class="col-lg-4">
+          <div class="card sc-card h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h6 class="mb-0 fw-600"><i class="bi bi-calendar-check me-2 text-success"></i>Attendance Overview</h6>
+            </div>
+            <div class="card-body text-center">
+              <div class="position-relative d-inline-block mb-3" style="width:120px;height:120px;">
+                <svg width="120" height="120" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#f0f0f0" stroke-width="12"/>
+                  <circle cx="60" cy="60" r="50" fill="none"
+                          [attr.stroke]="attendancePercentage >= 75 ? '#2dc653' : attendancePercentage >= 60 ? '#f8961e' : '#f72585'"
+                          stroke-width="12" stroke-linecap="round"
+                          [attr.stroke-dasharray]="314"
+                          [attr.stroke-dashoffset]="314 - (314 * attendancePercentage / 100)"
+                          transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="position-absolute top-50 start-50 translate-middle">
+                  <div class="fw-700" style="font-size:1.4rem;" [ngClass]="'text-' + getAttendanceBadgeColor()">
+                    {{ attendancePercentage }}%
+                  </div>
+                </div>
+              </div>
+              <div class="row g-2 text-center">
+                <div class="col-4">
+                  <div class="fw-700 text-success">{{ countAttendance('Present') }}</div>
+                  <small class="text-muted">Present</small>
+                </div>
+                <div class="col-4">
+                  <div class="fw-700 text-danger">{{ countAttendance('Absent') }}</div>
+                  <small class="text-muted">Absent</small>
+                </div>
+                <div class="col-4">
+                  <div class="fw-700 text-warning">{{ countAttendance('Late') }}</div>
+                  <small class="text-muted">Late</small>
+                </div>
+              </div>
+              <a *ngIf="classes.length > 0" [routerLink]="['/student/class', classes[0].id, 'attendance']"
+                 class="btn btn-sm btn-outline-success mt-3">
+                View Attendance History
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending Assignments -->
+        <div class="col-lg-4">
+          <div class="card sc-card h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h6 class="mb-0 fw-600"><i class="bi bi-file-earmark-text me-2 text-warning"></i>Upcoming Assignments</h6>
+            </div>
+            <div class="card-body p-0">
+              <div *ngIf="pendingAssignments.length === 0" class="text-center py-4 text-muted">
+                <i class="bi bi-check-circle display-5 opacity-25 d-block mb-2"></i>
+                All caught up!
+              </div>
+              <div class="list-group list-group-flush">
+                <div *ngFor="let a of pendingAssignments.slice(0, 5)" class="list-group-item px-4 py-3">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <div class="fw-600" style="font-size:0.9rem;">{{ a.title }}</div>
+                      <small class="text-muted">Due: {{ a.dueDate | date:'MMM d, y' }} &bull; {{ a.maxMarks }} marks</small>
+                      <div class="mt-1">
+                        <small [ngClass]="getDueDateClass(a.dueDate)">
+                          <i class="bi" [ngClass]="getDueDateIcon(a.dueDate)"></i>
+                          {{ getDueDateText(a.dueDate) }}
+                        </small>
+                      </div>
+                    </div>
+                    <span class="badge rounded-pill" [ngClass]="getDueDateBadgeClass(a.dueDate)">
+                      {{ getDaysUntilDue(a.dueDate) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Announcements -->
+        <div class="col-lg-4">
+          <div class="card sc-card h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h6 class="mb-0 fw-600"><i class="bi bi-megaphone me-2 text-info"></i>Recent Announcements</h6>
+            </div>
+            <div class="card-body p-0">
+              <div *ngIf="announcements.length === 0" class="text-center py-4 text-muted">
+                <i class="bi bi-megaphone display-5 opacity-25 d-block mb-2"></i>
+                No announcements.
+              </div>
+              <div class="list-group list-group-flush">
+                <div *ngFor="let ann of announcements"
+                     class="list-group-item px-4 py-3"
+                     [ngClass]="'importance-' + ann.importance">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <div class="fw-600" style="font-size:0.9rem;">{{ ann.title }}</div>
+                      <small class="text-muted">{{ ann.postedAt | date:'MMM d' }}</small>
+                    </div>
+                    <span class="badge rounded-pill" [ngClass]="getImportanceClass(ann.importance)">
+                      {{ ann.importance }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

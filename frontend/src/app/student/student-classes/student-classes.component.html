@@ -1,0 +1,71 @@
+<div class="sc-page">
+  <div class="container-fluid">
+    <div class="sc-page-header">
+      <h1 class="sc-page-title"><i class="bi bi-journal-bookmark me-2 text-primary"></i>My Classes</h1>
+      <p class="sc-page-subtitle">All classes you are enrolled in.</p>
+    </div>
+
+    <div class="sc-spinner-overlay" *ngIf="loading">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <div *ngIf="!loading && classes.length === 0" class="card sc-card text-center py-5">
+      <i class="bi bi-journal display-4 opacity-25 text-muted d-block mb-2"></i>
+      <p class="text-muted">You are not enrolled in any classes yet.</p>
+      <small class="text-muted">Contact your teacher to get enrolled.</small>
+    </div>
+
+    <div class="row g-4" *ngIf="!loading">
+      <div class="col-md-6 col-xl-4" *ngFor="let cls of classes">
+        <div class="card sc-card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-start justify-content-between mb-3">
+              <div class="sc-stat-icon" style="background:rgba(67,97,238,0.1);flex-shrink:0;">
+                <i class="bi bi-book-fill" style="color:#4361ee;"></i>
+              </div>
+              <span class="badge bg-primary rounded-pill">{{ cls.studentCount }} students</span>
+            </div>
+
+            <h5 class="fw-700 mb-1">{{ cls.className }}</h5>
+            <p class="text-muted mb-2" style="font-size:0.88rem;">
+              <span *ngIf="cls.subject"><i class="bi bi-mortarboard me-1"></i>{{ cls.subject }}</span>
+              <span *ngIf="cls.section" class="ms-2"><i class="bi bi-tag me-1"></i>Section {{ cls.section }}</span>
+            </p>
+            <p class="text-muted-sm mb-2" *ngIf="cls.teacherName">
+              <i class="bi bi-person-workspace me-1"></i>{{ cls.teacherName }}
+            </p>
+            
+            <!-- Schedule Information -->
+            <div *ngIf="cls.schedule || cls.room || cls.nextClassDate" class="mb-3">
+              <div *ngIf="cls.schedule" class="text-info mb-1" style="font-size:0.85rem;">
+                <i class="bi bi-clock me-1"></i>{{ cls.schedule }}
+              </div>
+              <div *ngIf="cls.room" class="text-muted mb-1" style="font-size:0.85rem;">
+                <i class="bi bi-geo-alt me-1"></i>{{ cls.room }}
+              </div>
+              <div *ngIf="cls.nextClassDate" class="text-success" style="font-size:0.85rem;">
+                <i class="bi bi-calendar-event me-1"></i>Next: {{ cls.nextClassDate }}
+              </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="d-flex gap-2 mt-3 pt-3 border-top">
+              <a [routerLink]="['/student/class', cls.id, 'attendance']"
+                 class="btn btn-sm btn-outline-success flex-fill">
+                <i class="bi bi-calendar-check me-1"></i>Attendance
+              </a>
+              <a [routerLink]="['/student/class', cls.id, 'assignments']"
+                 class="btn btn-sm btn-outline-primary flex-fill">
+                <i class="bi bi-file-earmark-text me-1"></i>Assignments
+              </a>
+              <a [routerLink]="['/student/class', cls.id, 'announcements']"
+                 class="btn btn-sm btn-outline-warning flex-fill">
+                <i class="bi bi-megaphone me-1"></i>News
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
